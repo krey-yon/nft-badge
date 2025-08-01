@@ -8,7 +8,7 @@ contract EventBadge is ERC721 {
     mapping(address => bool) public hasClaimed;
     
     uint256 public constant MAX_SUPPLY = 500;
-    string private constant BASE_URI = "https://api.example.com/metadata/";
+    string private constant BASE_URI = "https://ipfs-two-chi.vercel.app/nft-badge/";
 
     // Events
     event BadgeClaimed(address indexed claimant, uint256 indexed tokenId);

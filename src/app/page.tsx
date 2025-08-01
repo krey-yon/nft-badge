@@ -1,8 +1,39 @@
 "use client";
 import { EventCard } from "@/components/eventCard";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
+import { useContract } from "@/hooks/useContract";
+import { useState, useEffect } from "react";
 
 export default function Home() {
+  const { isConnected, getRemainingSupply, getTotalSupply, getMaxSupply } =
+    useContract();
+
+  const [stats, setStats] = useState({
+    remaining: 0,
+    total: 0,
+    max: 500,
+  });
+
+  // Load contract data
+  useEffect(() => {
+    const loadStats = async () => {
+      if (isConnected) {
+        try {
+          const [remaining, total, max] = await Promise.all([
+            getRemainingSupply(),
+            getTotalSupply(),
+            getMaxSupply(),
+          ]);
+          setStats({ remaining, total, max });
+        } catch (error) {
+          console.error("Error loading stats:", error);
+        }
+      }
+    };
+
+    loadStats();
+  }, [isConnected, getRemainingSupply, getTotalSupply, getMaxSupply]);
+
   return (
     <div className="min-h-screen bg-gradient-main relative overflow-hidden">
       {/* Background Pattern */}
@@ -18,7 +49,18 @@ export default function Home() {
                 Proof of Attendance Protocol
               </p>
             </div>
-            <ConnectButton />
+            <div className="flex items-center gap-4">
+              {/* Live Stats */}
+              {isConnected && (
+                <div className="text-right text-cream-bg/80 text-sm">
+                  <p>
+                    Badges Claimed: {stats.total}/{stats.max}
+                  </p>
+                  <p>Remaining: {stats.remaining}</p>
+                </div>
+              )}
+              <ConnectButton />
+            </div>
           </div>
         </div>
 
@@ -38,13 +80,34 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-mask opacity-30 rounded-lg"></div>
               </h2>
               <p className="text-muted-foreground">
-                Commemorate your attendance with a unique NFT badge featuring
-                modern design and masking effects
+                Commemorate your attendance with a unique NFT badge
               </p>
+
+              {/* Progress Indicator */}
+              {isConnected && (
+                <div className="mt-6 space-y-2">
+                  <div className="flex justify-between text-sm text-muted-foreground">
+                    <span>Progress</span>
+                    <span>
+                      {stats.total}/{stats.max}
+                    </span>
+                  </div>
+                  <div className="w-full bg-cream-bg/20 rounded-full h-2">
+                    <div
+                      className="bg-warm-primary h-2 rounded-full transition-all duration-300"
+                      style={{
+                        width: `${
+                          stats.max > 0 ? (stats.total / stats.max) * 100 : 0
+                        }%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
-          <EventCard  />
+          <EventCard />
         </div>
         {/* Floating Decorative Elements */}
         <div className="absolute top-20 left-10 w-16 h-16 bg-warm-primary/10 mask-corner-cut floating-element"></div>
